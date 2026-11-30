@@ -3,95 +3,69 @@
 " Plugins will be downloaded under the specified directory.
 " https://github.com/junegunn/vim-plug/wiki/tutorial
 call plug#begin('~/.vim/plugged')
+Plug 'tpope/vim-sensible'       "Sane defaults (statusline, wildmenu, autoread...)
+Plug 'airblade/vim-gitgutter'   "Git +/- marks in the margin
 
-" Declare the list of plugins.
-Plug 'tpope/vim-sensible'
-Plug 'lervag/vimtex'
-Plug 'tpope/vim-fugitive'
-Plug 'airblade/vim-gitgutter'
-
-
-"Zathura ve Vimtex Ayarları (Latex compilation)
-" https://castel.dev/post/lecture-notes-1/
-let g:tex_flavor='latex'
-let g:vimtex_view_method='zathura'
-let g:vimtex_quickfix_mode=0
-set conceallevel=1
-let g:tex_conceal='abdmg'
-
-" List ends here. Plugins become visible to Vim after this call.
+"Markdown
+Plug 'preservim/vim-markdown'   "Folding by heading, :Toc, better highlighting
+Plug 'iamcco/markdown-preview.nvim', { 'do': { -> mkdp#util#install() }, 'for': ['markdown', 'vim-plug']}
+                                "Live browser preview: :MarkdownPreview / :MarkdownPreviewStop
 call plug#end()
+" plug#end() also turns on syntax highlighting and filetype indent
 
+"Open the markdown preview automatically when a .md file is opened
+let g:mkdp_auto_start = 1
 
-set nocompatible
-syntax on  "Enables syntax highlighting for programming languages
-filetype on "Detect file type
-filetype indent on "Enable indent for file type
+"Open files with all folds open (zM closes them, zR opens again)
+set foldlevelstart=99
 
-set number	"show line numbers
-set ruler
+set number      "show line numbers
+set showmatch   "Highlights matching brackets
+set nobackup    "no back-up file
+set vb          "No beep sound
 
-set nobackup  "no back-up file
-
-set showmatch "Highlights matching brackets in programming languages
-set backspace=2  "This makes the backspace key function like it does in other programs.
-colorscheme desert  "Changes the color scheme. Change this to your liking. Lookin /usr/share/vim/vim61/colors/ for options.
+colorscheme desert
 set background=dark
 
+"Font Size (GVim/MacVim only, terminal Vim uses the terminal's font)
+if has('mac')
+  set guifont=Menlo:h16
+else
+  set guifont=Monospace\ 16
+endif
+
 "Search komutlari
-set hlsearch	"Highlight searches
+set hlsearch    "Highlight searches
 set ignorecase  "Case insensitive search
-set incsearch	"Incremental Search
+
+"clear search highlight when pressed ,/
+nnoremap <silent> ,/ :nohlsearch<CR>
 
 "Spelling
 set spell
 setglobal spell spelllang=en_gb
 
-"Font Size
- set guifont=Monospace\ 11
-
-"Set leader to comma
-"let mapleader = ","
-
 "Word wrap
 set wrap
 set linebreak
 
-"No beep sound
-set vb
-
-"No folding (disabled to test f9 reference completion
-"set nofoldenable
-
-"clear search buffer when pressed ,/
-nmap <silent> ,/ :nohlsearch<CR>
-
-"Insert space in normal mode
-:nnoremap <Space> i<Space><Esc>
-
-"Enter normal mode with jj
-inoremap jj <ESC>
-
-"hjk move in line wrap
-"fix vim annoyances
+"j/k move by screen line in wrapped text
 "http://blog.sanctum.geek.nz/vim-annoyances/
 nnoremap j gj
 nnoremap k gk
 
-"Swap file directory definition
-" https://vi.stackexchange.com/questions/177/what-is-the-purpose-of-swap-files
-" https://medium.com/@Aenon/vim-swap-backup-undo-git-2bf353caa02f
+"Insert space in normal mode
+nnoremap <Space> i<Space><Esc>
+
+"Swap file directory
 set backupdir=/tmp//
 set directory=/tmp//
-set undodir=/tmp//
 
-"Use System Clipboard for copy and paste
-set clipboard=unnamedplus
+"System clipboard (unnamed: Mac, unnamedplus: Linux)
+set clipboard=unnamed,unnamedplus
 
-"SAVE KISAYOLLAR
 "focus kaybolunca autosave yap
-:au FocusLost * silent! wa
-"save with HOME in insert mode
-:inoremap <HOME> <c-o>:w<cr>
-
-
+augroup autosave
+  autocmd!
+  autocmd FocusLost * silent! wa
+augroup END
